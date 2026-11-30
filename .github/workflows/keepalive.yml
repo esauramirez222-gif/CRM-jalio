@@ -1,22 +1,27 @@
-# Evita que el proyecto gratuito de Supabase se pause por inactividad (1 semana).
-# Llama a public.ping(), que no lee datos de clientes.
+# Evita que el proyecto gratuito de Supabase se pause por inactividad (7 días).
+# Corre a diario y hace una ESCRITURA real (public.latido() guarda un registro):
+# desde 2026 las consultas de sólo lectura no cuentan de forma confiable como actividad.
+# No lee ni toca datos de clientes. Si falla, la ejecución sale en rojo y GitHub avisa por correo.
 name: keepalive-supabase
 
 on:
   schedule:
-    - cron: '0 12 */3 * *'
+    - cron: '17 15 * * *' # todos los días, 9:17 a. m. hora de México
   workflow_dispatch:
 
 jobs:
-  ping:
+  latido:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping a Supabase
+      - name: Escribir un latido en Supabase
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          curl -fsS -X POST "$SUPABASE_URL/rest/v1/rpc/ping" \
+          respuesta=$(curl -fsS -X POST "$SUPABASE_URL/rest/v1/rpc/latido" \
             -H "apikey: $SUPABASE_ANON_KEY" \
             -H "Content-Type: application/json" \
-            -d '{}'
+            -d '{}')
+          echo "Latidos guardados en los últimos 30 días: $respuesta"
+          # Debe devolver un número mayor a 0; si no, algo falló aunque la petición respondiera.
+          [ "$respuesta" -gt 0 ] 2>/dev/null || { echo "Respuesta inesperada: $respuesta"; exit 1; }

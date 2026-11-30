@@ -55,7 +55,7 @@ alter table public.clientes add constraint clientes_contactado_por_check
 1. Subir el repo a GitHub y conectarlo en Netlify (detecta Next.js solo; `netlify.toml` ya está).
 2. Cargar las dos variables de entorno en Netlify.
 3. En Supabase → Authentication → URL Configuration: poner la URL de Netlify como **Site URL** y en **Redirect URLs**.
-4. En GitHub → Settings → Secrets → Actions: crear `SUPABASE_URL` y `SUPABASE_ANON_KEY` para el workflow `keepalive-supabase`, que hace un ping cada 3 días para que Supabase no pause el proyecto gratuito.
+4. En GitHub → Settings → Secrets → Actions: crear `SUPABASE_URL` y `SUPABASE_ANON_KEY` para el workflow `keepalive-supabase`, que **cada día escribe un "latido"** en la tabla `latidos` (función `latido()`, migración 0009) para que Supabase no pause el proyecto gratuito. Desde 2026 las consultas de sólo lectura no cuentan de forma confiable como actividad; por eso es una escritura. Si un día sale en rojo en *Actions*, revisar los secretos y que la migración 0009 esté aplicada.
 
 > ⚠️ **GitHub desactiva los workflows programados tras 60 días sin actividad en el repo.** Si dejan de hacer commits, GitHub manda un correo avisando; entren a *Actions → keepalive-supabase → Enable workflow* (o hagan cualquier commit). Si no, Supabase pausará el proyecto ~1 semana después y habrá que restaurarlo desde su panel (los datos no se pierden).
 
