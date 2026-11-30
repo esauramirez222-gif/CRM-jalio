@@ -28,7 +28,15 @@ import { ContenidoTarjeta } from './tarjeta-cliente'
 
 type Estado = { id: string; nombre: string; color: string; pide_monto: boolean; muestra_suma: boolean }
 
-export function TableroKanban({ estados, clientes }: { estados: Estado[]; clientes: ClienteTablero[] }) {
+export function TableroKanban({
+  estados,
+  clientes,
+  productos,
+}: {
+  estados: Estado[]
+  clientes: ClienteTablero[]
+  productos: string[]
+}) {
   // La card se mueve al instante; si el guardado falla, React la regresa sola a su columna.
   const [clientesVista, moverOptimista] = useOptimistic(
     clientes,
@@ -141,6 +149,7 @@ export function TableroKanban({ estados, clientes }: { estados: Estado[]; client
           {estados.length > 0 && (
             <FormCliente
               estados={estados}
+              productos={productos}
               disparador={
                 <Button className="h-10 px-4 shadow-sm">
                   <Plus data-icon="inline-start" />
@@ -205,6 +214,7 @@ export function TableroKanban({ estados, clientes }: { estados: Estado[]; client
       </DndContext>
 
       <DialogoMonto
+        productos={productos}
         peticion={
           pendiente && {
             empresa: pendiente.cliente.empresa,
@@ -224,6 +234,7 @@ export function TableroKanban({ estados, clientes }: { estados: Estado[]; client
         <FormCliente
           key={editando.id}
           estados={estados}
+          productos={productos}
           cliente={editando}
           abierto
           onAbiertoCambia={(v) => !v && setEditando(null)}

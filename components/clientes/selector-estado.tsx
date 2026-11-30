@@ -14,10 +14,11 @@ type Props = {
   monto: number | string | null
   producto: string | null
   estados: EstadoResumen[]
+  productos: string[]
 }
 
 /** Cambio rápido de estado: guarda al elegir y revierte si falla. En estados con monto, lo pide antes. */
-export function SelectorEstado({ clienteId, nombreCliente, estadoId, monto, producto, estados }: Props) {
+export function SelectorEstado({ clienteId, nombreCliente, estadoId, monto, producto, estados, productos }: Props) {
   const [valor, setValor] = useState(estadoId)
   const [error, setError] = useState<string | null>(null)
   const [pendiente, iniciar] = useTransition()
@@ -75,6 +76,7 @@ export function SelectorEstado({ clienteId, nombreCliente, estadoId, monto, prod
         </p>
       )}
       <DialogoMonto
+        productos={productos}
         peticion={pidiendo && { empresa: nombreCliente, estado: pidiendo.nombre, montoActual, productoActual: producto }}
         onConfirmar={(datos) => {
           if (pidiendo) cambiar(pidiendo.id, datos)

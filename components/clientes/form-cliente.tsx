@@ -6,10 +6,11 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-import { CONTACTADO_POR, ETIQUETA_MEDIO, MEDIOS_CONTACTO, PRODUCTOS } from '@/lib/constantes'
+import { CONTACTADO_POR, ETIQUETA_MEDIO, MEDIOS_CONTACTO } from '@/lib/constantes'
 import type { ClienteFila, EstadoResumen } from '@/lib/consultas'
 import type { Resultado } from '@/lib/resultado'
 import { claseSelect } from './barra-filtros'
+import { SelectorProducto } from './selector-producto'
 
 /** Lo que el formulario usa de un cliente (sirve con filas de la lista o del tablero). */
 type ClienteEditable = Pick<
@@ -29,6 +30,8 @@ type ClienteEditable = Pick<
 
 type Props = {
   estados: Pick<EstadoResumen, 'id' | 'nombre' | 'pide_monto' | 'muestra_suma'>[]
+  /** Productos existentes (nombres), en orden. */
+  productos: string[]
   cliente?: ClienteEditable
 } & (
   | { disparador: React.ReactElement; abierto?: never; onAbiertoCambia?: never }
@@ -36,7 +39,14 @@ type Props = {
   | { disparador?: never; abierto: boolean; onAbiertoCambia: (v: boolean) => void }
 )
 
-export function FormCliente({ estados, cliente, disparador, abierto: abiertoExterno, onAbiertoCambia }: Props) {
+export function FormCliente({
+  estados,
+  productos,
+  cliente,
+  disparador,
+  abierto: abiertoExterno,
+  onAbiertoCambia,
+}: Props) {
   const [abiertoInterno, setAbiertoInterno] = useState(false)
   const controlado = abiertoExterno !== undefined
   const abierto = controlado ? abiertoExterno : abiertoInterno
@@ -48,6 +58,7 @@ export function FormCliente({ estados, cliente, disparador, abierto: abiertoExte
   const [estadoId, setEstadoId] = useState(cliente?.estado_id ?? estados[0]?.id ?? '')
   const estadoElegido = estados.find((e) => e.id === estadoId)
   const conMonto = !!(estadoElegido?.pide_monto || estadoElegido?.muestra_suma)
+  const [productoSel, setProductoSel] = useState(cliente?.producto ?? '')
 
   function cambiarAbierto(v: boolean) {
     setAbierto(v)
@@ -124,20 +135,14 @@ export function FormCliente({ estados, cliente, disparador, abierto: abiertoExte
           </Campo>
           {conMonto && (
             <Campo nombre="producto" etiqueta="Producto" error={errores.producto} opcional={!estadoElegido?.pide_monto}>
-              <select
+              <SelectorProducto
                 id="producto"
                 name="producto"
-                className={`${claseSelect} w-full`}
-                defaultValue={cliente?.producto ?? ''}
-                aria-invalid={!!errores.producto}
-              >
-                <option value="">Selecciona…</option>
-                {PRODUCTOS.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
+                productos={productos}
+                valor={productoSel}
+                onCambio={setProductoSel}
+                invalido={!!errores.producto}
+              />
             </Campo>
           )}
           {conMonto && (

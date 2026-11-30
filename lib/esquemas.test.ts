@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { clienteSchema, estadoSchema, formDataAObjeto } from './esquemas'
+import { clienteSchema, estadoSchema, formDataAObjeto, productoSchema } from './esquemas'
 
 const UUID = '3f1c2b9a-6a3e-4c1d-9b7e-2f4a5c6d7e8f'
 
-function errorDe(resultado: ReturnType<typeof clienteSchema.safeParse> | ReturnType<typeof estadoSchema.safeParse>, campo: string) {
+function errorDe(
+  resultado:
+    | ReturnType<typeof clienteSchema.safeParse>
+    | ReturnType<typeof estadoSchema.safeParse>
+    | ReturnType<typeof productoSchema.safeParse>,
+  campo: string,
+) {
   if (resultado.success) return undefined
   return resultado.error.issues.find((i) => i.path[0] === campo)?.message
 }
@@ -70,11 +76,11 @@ describe('clienteSchema', () => {
     }
   })
 
-  it('producto: opcional, sólo de la lista', () => {
+  it('producto: opcional; cualquier nombre (la base de datos verifica que exista)', () => {
     expect(clienteSchema.safeParse(COMPLETO).data?.producto).toBeNull()
     expect(clienteSchema.safeParse({ ...COMPLETO, producto: '' }).data?.producto).toBeNull()
-    expect(clienteSchema.safeParse({ ...COMPLETO, producto: 'Tienda en línea' }).data?.producto).toBe('Tienda en línea')
-    expect(errorDe(clienteSchema.safeParse({ ...COMPLETO, producto: 'Otro' }), 'producto')).toBe('Selecciona una opción')
+    expect(clienteSchema.safeParse({ ...COMPLETO, producto: ' Tienda en línea ' }).data?.producto).toBe('Tienda en línea')
+    expect(clienteSchema.safeParse({ ...COMPLETO, producto: 'Producto nuevo' }).data?.producto).toBe('Producto nuevo')
   })
 
   it('recorta espacios de los textos', () => {
@@ -94,6 +100,17 @@ describe('clienteSchema', () => {
   it('rechaza valores fuera de las listas fijas', () => {
     expect(errorDe(clienteSchema.safeParse({ ...COMPLETO, medio_contacto: 'fax' }), 'medio_contacto')).toBe('Selecciona una opción')
     expect(errorDe(clienteSchema.safeParse({ ...COMPLETO, contactado_por: 'Pedro' }), 'contactado_por')).toBe('Selecciona una opción')
+  })
+})
+
+describe('productoSchema', () => {
+  it('acepta un nombre y le recorta espacios', () => {
+    expect(productoSchema.safeParse({ nombre: '  Apps móviles ' }).data).toEqual({ nombre: 'Apps móviles' })
+  })
+
+  it('exige nombre y limita su largo', () => {
+    expect(errorDe(productoSchema.safeParse({ nombre: '  ' }), 'nombre')).toBe('El nombre es obligatorio')
+    expect(errorDe(productoSchema.safeParse({ nombre: 'x'.repeat(61) }), 'nombre')).toBe('Máximo 60 caracteres')
   })
 })
 

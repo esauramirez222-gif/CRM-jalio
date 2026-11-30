@@ -2,11 +2,13 @@
 
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
-import { PRODUCTOS } from '@/lib/constantes'
 import { traducirErrorPg } from '@/lib/errores'
 import { clienteSchema, formDataAObjeto } from '@/lib/esquemas'
 import type { Resultado } from '@/lib/resultado'
 import { requerirSesion } from '@/lib/sesion'
+
+/** El 23503 en clientes viene de la llave a productos (el estado se elige de una lista que siempre existe). */
+const ERRORES_CLIENTE = { '23503': 'Ese producto ya no existe; elige otro de la lista' }
 
 function refrescar(): Resultado {
   revalidatePath('/')
@@ -54,7 +56,7 @@ export async function crearCliente(fd: FormData): Promise<Resultado> {
     if (falta) return falta
   }
   const { error } = await supabase.from('clientes').insert(v.datos)
-  if (error) return { ok: false, error: traducirErrorPg(error) }
+  if (error) return { ok: false, error: traducirErrorPg(error, ERRORES_CLIENTE) }
   return refrescar()
 }
 
@@ -71,7 +73,7 @@ export async function actualizarCliente(id: string, fd: FormData): Promise<Resul
     if (falta) return falta
   }
   const { error } = await supabase.from('clientes').update(cambios).eq('id', id)
-  if (error) return { ok: false, error: traducirErrorPg(error) }
+  if (error) return { ok: false, error: traducirErrorPg(error, ERRORES_CLIENTE) }
   return refrescar()
 }
 
@@ -87,7 +89,8 @@ export async function cambiarEstadoCliente(
   const { supabase } = await requerirSesion()
   if (!z.uuid().safeParse(estadoId).success) return { ok: false, error: 'Estado inválido' }
   const montoValido = datos.monto !== undefined && Number.isFinite(datos.monto) && datos.monto > 0
-  const productoValido = datos.producto !== undefined && (PRODUCTOS as readonly string[]).includes(datos.producto)
+  // Que el producto exista lo verifica la llave foránea (error 23503 si no).
+  const productoValido = datos.producto !== undefined && datos.producto.trim() !== ''
   if (datos.monto !== undefined && !montoValido) return faltantes(null, datos.producto)!
   if (datos.producto !== undefined && !productoValido) return faltantes(datos.monto, null)!
   if (await estadoPideMonto(supabase, estadoId)) {
@@ -102,13 +105,13 @@ export async function cambiarEstadoCliente(
       ...(productoValido && { producto: datos.producto }),
     })
     .eq('id', id)
-  if (error) return { ok: false, error: traducirErrorPg(error) }
+  if (error) return { ok: false, error: traducirErrorPg(error, ERRORES_CLIENTE) }
   return refrescar()
 }
 
 export async function eliminarCliente(id: string): Promise<Resultado> {
   const { supabase } = await requerirSesion()
   const { error } = await supabase.from('clientes').delete().eq('id', id)
-  if (error) return { ok: false, error: traducirErrorPg(error) }
+  if (error) return { ok: false, error: traducirErrorPg(error, ERRORES_CLIENTE) }
   return refrescar()
 }

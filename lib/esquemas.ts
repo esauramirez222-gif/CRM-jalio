@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { CONTACTADO_POR, MEDIOS_CONTACTO, PRODUCTOS } from './constantes'
+import { CONTACTADO_POR, MEDIOS_CONTACTO } from './constantes'
 import { interpretarMonto } from './montos'
 
 export const MONTO_INVALIDO = 'Escribe un monto válido, por ejemplo 15000'
@@ -30,9 +30,10 @@ export const clienteSchema = z.object({
   estado_id: z.uuid({ error: 'Selecciona un estado' }),
   medio_contacto: z.enum(MEDIOS_CONTACTO, { error: SELECCIONA }),
   contactado_por: z.enum(CONTACTADO_POR, { error: SELECCIONA }),
-  /** Producto cotizado. Opcional aquí; la acción lo exige si el estado "pide monto". */
+  /** Producto cotizado (de la tabla productos; la llave foránea verifica que exista). Opcional aquí; la acción lo exige si el estado "pide monto". */
   producto: z
-    .union([z.literal(''), z.enum(PRODUCTOS)], { error: SELECCIONA })
+    .string()
+    .trim()
     .optional()
     .transform((v) => v || null),
   /** Monto de la cotización. Opcional aquí; la acción exige que exista si el estado "pide monto". */
@@ -55,6 +56,10 @@ export const estadoSchema = z.object({
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Color inválido'),
 })
 export type EstadoInput = z.output<typeof estadoSchema>
+
+export const productoSchema = z.object({
+  nombre: nombre.max(60, 'Máximo 60 caracteres'),
+})
 
 /** Convierte FormData en un objeto plano de strings (descarta archivos). */
 export function formDataAObjeto(fd: FormData): Record<string, string> {

@@ -16,7 +16,15 @@ const COL_FIJA = `sticky left-0 z-10 ${FIJA} shadow-[inset_-1px_0_0_var(--border
 const enlace =
   'flex items-center gap-1.5 rounded-md text-muted-foreground transition-colors duration-150 hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
-export function TablaClientes({ filas, estados }: { filas: ClienteFila[]; estados: EstadoResumen[] }) {
+export function TablaClientes({
+  filas,
+  estados,
+  productos,
+}: {
+  filas: ClienteFila[]
+  estados: EstadoResumen[]
+  productos: string[]
+}) {
   return (
     <div className="glass overflow-hidden rounded-3xl">
       <Table containerClassName="max-h-[calc(100dvh-15rem)] min-h-48 overflow-auto overscroll-contain">
@@ -80,6 +88,7 @@ export function TablaClientes({ filas, estados }: { filas: ClienteFila[]; estado
                   monto={c.monto_cotizacion}
                   producto={c.producto}
                   estados={estados}
+                  productos={productos}
                 />
               </TableCell>
               <TableCell>
@@ -95,6 +104,7 @@ export function TablaClientes({ filas, estados }: { filas: ClienteFila[]; estado
                 <div className="flex justify-end gap-1 opacity-70 transition-opacity duration-200 group-hover:opacity-100 focus-within:opacity-100">
                   <FormCliente
                     estados={estados}
+                    productos={productos}
                     cliente={c}
                     disparador={
                       <Button

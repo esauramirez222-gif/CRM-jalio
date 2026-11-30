@@ -80,3 +80,16 @@ export async function conteosPorEstado(supabase: Cliente): Promise<EstadoResumen
   if (error) throw new Error('No se pudieron cargar los estados')
   return (data ?? []).map(({ clientes, ...e }) => ({ ...e, total: clientes[0]?.count ?? 0 }))
 }
+
+export type ProductoResumen = { id: string; nombre: string; orden: number; total: number }
+
+/** Productos en su orden, con cuántos clientes los tienen. */
+export async function listarProductos(supabase: Cliente): Promise<ProductoResumen[]> {
+  const { data, error } = await supabase
+    .from('productos')
+    .select('id, nombre, orden, clientes(count)')
+    .order('orden')
+    .order('nombre')
+  if (error) throw new Error('No se pudieron cargar los productos')
+  return (data ?? []).map(({ clientes, ...p }) => ({ ...p, total: clientes[0]?.count ?? 0 }))
+}

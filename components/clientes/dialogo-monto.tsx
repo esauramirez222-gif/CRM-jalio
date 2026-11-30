@@ -12,10 +12,9 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { PRODUCTOS } from '@/lib/constantes'
 import { MONTO_INVALIDO } from '@/lib/esquemas'
 import { interpretarMonto } from '@/lib/montos'
-import { claseSelect } from './barra-filtros'
+import { SelectorProducto } from './selector-producto'
 
 export type PeticionMonto = {
   empresa: string
@@ -28,12 +27,14 @@ export type DatosConfirmados = { monto: number; producto: string }
 
 type Props = {
   peticion: PeticionMonto | null
+  /** Productos existentes (nombres), en orden. */
+  productos: string[]
   onConfirmar: (datos: DatosConfirmados) => void
   onCancelar: () => void
 }
 
 /** Pide producto y monto de la cotización al mover un cliente a un estado que los requiere. */
-export function DialogoMonto({ peticion, onConfirmar, onCancelar }: Props) {
+export function DialogoMonto({ peticion, productos, onConfirmar, onCancelar }: Props) {
   return (
     <AlertDialog open={peticion !== null} onOpenChange={(abierto) => !abierto && onCancelar()}>
       <AlertDialogContent>
@@ -41,6 +42,7 @@ export function DialogoMonto({ peticion, onConfirmar, onCancelar }: Props) {
           <FormularioCotizacion
             key={`${peticion.empresa}-${peticion.estado}`}
             peticion={peticion}
+            productos={productos}
             onConfirmar={onConfirmar}
             onCancelar={onCancelar}
           />
@@ -52,10 +54,12 @@ export function DialogoMonto({ peticion, onConfirmar, onCancelar }: Props) {
 
 function FormularioCotizacion({
   peticion,
+  productos,
   onConfirmar,
   onCancelar,
 }: {
   peticion: PeticionMonto
+  productos: string[]
   onConfirmar: (datos: DatosConfirmados) => void
   onCancelar: () => void
 }) {
@@ -85,26 +89,17 @@ function FormularioCotizacion({
 
       <div className="space-y-1.5">
         <Label htmlFor="producto-dialogo">Producto</Label>
-        <select
+        <SelectorProducto
           id="producto-dialogo"
-          className={`${claseSelect} w-full`}
-          value={producto}
-          onChange={(e) => {
-            setProducto(e.target.value)
+          productos={productos}
+          valor={producto}
+          onCambio={(v) => {
+            setProducto(v)
             setErrores((x) => ({ ...x, producto: undefined }))
           }}
-          aria-invalid={!!errores.producto}
+          invalido={!!errores.producto}
           autoFocus
-        >
-          <option value="" disabled>
-            Selecciona…
-          </option>
-          {PRODUCTOS.map((p) => (
-            <option key={p} value={p}>
-              {p}
-            </option>
-          ))}
-        </select>
+        />
         {errores.producto && <p className="text-xs text-destructive">{errores.producto}</p>}
       </div>
 

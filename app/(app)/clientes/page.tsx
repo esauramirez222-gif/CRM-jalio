@@ -7,17 +7,19 @@ import { FormCliente } from '@/components/clientes/form-cliente'
 import { Paginacion } from '@/components/clientes/paginacion'
 import { TablaClientes } from '@/components/clientes/tabla-clientes'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { conteosPorEstado, listarClientes } from '@/lib/consultas'
+import { conteosPorEstado, listarClientes, listarProductos } from '@/lib/consultas'
 import { construirQuery, parseFiltros, ultimaPagina } from '@/lib/filtros'
 import { requerirSesion } from '@/lib/sesion'
 
 export default async function ClientesPage({ searchParams }: PageProps<'/clientes'>) {
   const filtros = parseFiltros(await searchParams)
   const { supabase } = await requerirSesion()
-  const [estados, { filas, total, fueraDeRango }] = await Promise.all([
+  const [estados, { filas, total, fueraDeRango }, listaProductos] = await Promise.all([
     conteosPorEstado(supabase),
     listarClientes(supabase, filtros),
+    listarProductos(supabase),
   ])
+  const productos = listaProductos.map((p) => p.nombre)
   if (fueraDeRango) redirect(`/clientes${construirQuery(filtros, { pagina: ultimaPagina(total) })}`)
 
   const hayFiltros = !!(filtros.estado || filtros.q || filtros.por)
@@ -37,6 +39,7 @@ export default async function ClientesPage({ searchParams }: PageProps<'/cliente
         {estados.length > 0 && (
           <FormCliente
             estados={estados}
+            productos={productos}
             disparador={
               <Button size="lg" className="h-10 rounded-xl px-4 font-semibold shadow-sm">
                 <Plus data-icon="inline-start" />
@@ -54,7 +57,7 @@ export default async function ClientesPage({ searchParams }: PageProps<'/cliente
 
       {filas.length > 0 ? (
         <div className="space-y-4">
-          <TablaClientes filas={filas} estados={estados} />
+          <TablaClientes filas={filas} estados={estados} productos={productos} />
           <Paginacion filtros={filtros} total={total} />
         </div>
       ) : (
@@ -78,6 +81,7 @@ export default async function ClientesPage({ searchParams }: PageProps<'/cliente
             ) : estados.length > 0 ? (
               <FormCliente
                 estados={estados}
+                productos={productos}
                 disparador={
                   <Button className="rounded-xl font-semibold">
                     <Plus data-icon="inline-start" />

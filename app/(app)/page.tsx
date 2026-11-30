@@ -1,11 +1,15 @@
 import { TableroKanban } from '@/components/tablero/tablero-kanban'
-import { conteosPorEstado, listarParaTablero } from '@/lib/consultas'
+import { conteosPorEstado, listarParaTablero, listarProductos } from '@/lib/consultas'
 import { requerirSesion } from '@/lib/sesion'
 
 /** Pantalla principal: tablero kanban con una columna por estado. */
 export default async function TableroPage() {
   const { supabase } = await requerirSesion()
-  const [estados, clientes] = await Promise.all([conteosPorEstado(supabase), listarParaTablero(supabase)])
+  const [estados, clientes, productos] = await Promise.all([
+    conteosPorEstado(supabase),
+    listarParaTablero(supabase),
+    listarProductos(supabase),
+  ])
 
   return (
     <TableroKanban
@@ -17,6 +21,7 @@ export default async function TableroPage() {
         muestra_suma,
       }))}
       clientes={clientes}
+      productos={productos.map((p) => p.nombre)}
     />
   )
 }

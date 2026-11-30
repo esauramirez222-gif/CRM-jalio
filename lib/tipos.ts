@@ -69,7 +69,20 @@ export type Database = {
             referencedRelation: 'estados'
             referencedColumns: ['id']
           },
+          {
+            foreignKeyName: 'clientes_producto_fkey'
+            columns: ['producto']
+            isOneToOne: false
+            referencedRelation: 'productos'
+            referencedColumns: ['nombre']
+          },
         ]
+      }
+      productos: {
+        Row: { id: string; nombre: string; orden: number; created_at: string }
+        Insert: { id?: string; nombre: string; orden?: number; created_at?: string }
+        Update: { id?: string; nombre?: string; orden?: number; created_at?: string }
+        Relationships: []
       }
       perfiles: {
         Row: { id: string; nombre: string }
